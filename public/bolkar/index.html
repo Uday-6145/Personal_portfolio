@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#1757b3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#081730" media="(prefers-color-scheme: dark)" />
+    <title>Bolkar: बोलो, type हो जाएगा</title>
+    <meta name="description" content="Hold a key and talk in Hindi, English or both. Your words are typed where the cursor is. Free, for Mac and Windows." />
+    <meta property="og:title" content="Bolkar: बोलो, type हो जाएगा" />
+    <meta property="og:description" content="Hold a key and talk in Hindi, English or both. Your words are typed where the cursor is. Free, for Mac and Windows." />
+    <meta property="og:image" content="https://udaypratapsingh.vercel.app/bolkar/share.png" />
+    <link rel="icon" href="/bolkar/icon.svg" />
+    <!-- Made by desktop/release.mjs, which fills in everything between double braces. -->
+    <style>
+      :root {
+        color-scheme: light dark;
+        --label: light-dark(#1a1c20, #eceef2);
+        --second: light-dark(#575d68, #a8aeba);
+        --page: light-dark(#f7f9fb, #12161d);
+        --line: light-dark(#dde2e8, #2a303a);
+        --raised: light-dark(#fff, #1c222b);
+        --link: light-dark(#0b5cc0, #84b9ff);
+        --sky: light-dark(#1757b3, #071530) 0%, light-dark(#2873cc, #1a3a6c) 62%, light-dark(#6db8ef, #6a5d83) 86%,
+          light-dark(#cfe9fb, #dd9468) 100%;
+        font: 17px / 1.55 system-ui, 'Kohinoor Devanagari', 'Nirmala UI', 'Noto Sans Devanagari', sans-serif;
+        color: var(--label);
+        background: var(--page);
+        -webkit-text-size-adjust: 100%;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p,
+      ol,
+      dl,
+      dd,
+      figure {
+        margin: 0;
+        padding: 0;
+      }
+      ol {
+        list-style: none;
+      }
+      a {
+        color: var(--link);
+      }
+      :focus-visible {
+        outline: 3px solid var(--link);
+        outline-offset: 3px;
+      }
+      .wrap {
+        width: min(1080px, 100% - 44px);
+        margin: 0 auto;
+      }
+      .hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      /* ---------------------------------------------------------------- the sky */
+
+      .sky {
+        position: relative;
+        overflow: hidden;
+        padding-bottom: 150px;
+        color: #fff;
+        background: linear-gradient(var(--sky));
+      }
+      .sky :focus-visible {
+        outline-color: #fff;
+      }
+      .name {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-top: 22px;
+        font-weight: 650;
+      }
+      .name img {
+        width: 44px;
+        height: 44px;
+        margin: -6px 0 -6px -5px;
+      }
+      .headline {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        fill: #fff;
+        filter: drop-shadow(0 7px 12px rgb(0 24 70 / 0.22));
+      }
+      .headline .string {
+        fill: none;
+        stroke: #fff;
+      }
+      .headline > .string {
+        stroke-width: 2.5;
+      }
+      .narrow {
+        display: none;
+      }
+      .kite {
+        transform-box: fill-box;
+        transform-origin: 50% 46%;
+        animation: sway 7s ease-in-out infinite alternate;
+      }
+      .kite + .kite {
+        animation-duration: 9s;
+      }
+      @keyframes sway {
+        from {
+          transform: rotate(-3deg);
+        }
+        to {
+          transform: rotate(4deg) translateY(-5px);
+        }
+      }
+      .roofs {
+        position: absolute;
+        inset: auto 0 -1px;
+        width: 100%;
+        height: 112px;
+        fill: var(--page);
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 56px;
+        align-items: start;
+        margin-top: 6px;
+      }
+      .lead {
+        max-width: 25em;
+        font-size: 20px;
+        line-height: 1.5;
+        text-wrap: pretty;
+      }
+      .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 26px 0 14px;
+      }
+      .button {
+        display: inline-block;
+        padding: 12px 22px;
+        border: 0;
+        border-radius: 999px;
+        font: inherit;
+        font-weight: 650;
+        text-decoration: none;
+        color: #0c4a9e;
+        background: #fff;
+        box-shadow: 0 6px 18px rgb(0 24 70 / 0.24);
+        cursor: pointer;
+      }
+      .button.quiet {
+        color: #fff;
+        background: rgb(255 255 255 / 0.16);
+        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
+      }
+      .button:hover {
+        background: #e9f3fd;
+      }
+      .button.quiet:hover {
+        background: rgb(255 255 255 / 0.26);
+      }
+      .small {
+        font-size: 15px;
+      }
+      .sky .small a {
+        color: inherit;
+      }
+
+      /* ---------------------------------------------------------------- what it does, played over and over */
+
+      .demo {
+        position: relative;
+        padding-bottom: 78px;
+      }
+      .field {
+        min-height: 132px;
+        padding: 20px 24px;
+        border-radius: 18px;
+        font-size: 21px;
+        line-height: 1.45;
+        color: #1a1c20;
+        background: #fff;
+        box-shadow: 0 18px 44px rgb(0 24 70 / 0.28);
+      }
+      .caret {
+        display: inline-block;
+        width: 2px;
+        height: 1.15em;
+        margin-left: 1px;
+        vertical-align: -0.2em;
+        background: #0a7aff;
+        animation: blink 1.1s steps(1) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      .pill {
+        position: absolute;
+        left: calc(50% - 46px); /* leaves room for the key */
+        bottom: 30px;
+        display: flex;
+        align-items: center;
+        width: 150px;
+        height: 56px;
+        padding-left: 20px;
+        gap: 12px;
+        overflow: hidden;
+        border-radius: 28px;
+        font-size: 17px;
+        color: #fff;
+        background: rgb(16 21 30 / 0.78);
+        box-shadow:
+          inset 0 0 0 0.75px rgb(255 255 255 / 0.22),
+          inset 0 1px 0 rgb(255 255 255 / 0.28),
+          0 14px 30px rgb(0 12 40 / 0.36);
+        backdrop-filter: blur(14px) saturate(1.5);
+        opacity: 0;
+        transform: translateX(-50%) scale(0.96);
+        transition:
+          opacity 0.2s,
+          transform 0.2s,
+          width 0.26s cubic-bezier(0.35, 0, 0.25, 1);
+      }
+      .demo[data-on] .pill {
+        opacity: 1;
+        transform: translateX(-50%);
+      }
+      .demo[data-words] .pill {
+        width: min(372px, 100%);
+      }
+      .bars {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 3px;
+      }
+      .bars i {
+        width: 3.5px;
+        height: 24px;
+        border-radius: 2px;
+        background: #fff;
+        transform: scaleY(0.2);
+      }
+      .demo[data-down] .bars i {
+        animation: talk 0.42s ease-in-out infinite alternate;
+      }
+      .bars i:nth-child(even) {
+        animation-delay: -0.2s !important;
+      }
+      .bars i:nth-child(3) {
+        animation-duration: 0.34s !important;
+      }
+      @keyframes talk {
+        from {
+          transform: scaleY(0.25);
+        }
+      }
+      .heard {
+        display: flex;
+        flex: 1;
+        justify-content: flex-end;
+        min-width: 0;
+        margin-right: 22px;
+        overflow: hidden;
+        white-space: pre;
+        mask-image: linear-gradient(to right, transparent, #000 10px);
+      }
+      .heard > span {
+        flex: none;
+        min-width: 100%;
+        padding-left: 10px;
+      }
+      .key {
+        position: absolute;
+        right: 26px;
+        bottom: 26px;
+        display: grid;
+        align-content: space-between;
+        width: 74px;
+        height: 64px;
+        padding: 7px 10px;
+        border-radius: 11px;
+        font: 600 13px / 1.2 system-ui, sans-serif;
+        text-align: right;
+        color: #2c3440;
+        background: linear-gradient(#fff, #edf1f5);
+        box-shadow:
+          0 5px 0 #b3c0cf,
+          0 12px 20px rgb(0 24 70 / 0.3);
+        transition:
+          transform 0.08s,
+          box-shadow 0.08s;
+      }
+      .key b {
+        font-size: 17px;
+        font-weight: 500;
+      }
+      .demo[data-down] .key {
+        color: #fff;
+        background: #0a7aff;
+        box-shadow:
+          0 1px 0 #0657b8,
+          0 4px 10px rgb(0 24 70 / 0.3);
+        transform: translateY(4px);
+      }
+
+      /* ---------------------------------------------------------------- the rest of the page */
+
+      section {
+        padding: 34px 0;
+      }
+      h2 {
+        margin-bottom: 14px;
+        font-size: 29px;
+        font-weight: 720;
+        line-height: 1.2;
+        letter-spacing: -0.012em;
+        text-wrap: balance;
+      }
+      h3 {
+        margin: 26px 0 4px;
+        font-size: 19px;
+      }
+      .text {
+        max-width: 40em;
+      }
+      .second {
+        color: var(--second);
+      }
+
+      .files {
+        border-top: 1px solid var(--line);
+      }
+      .files > div {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 4px 24px;
+        align-items: center;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .files dt {
+        font-weight: 650;
+      }
+      .files dd {
+        grid-column: 1;
+        color: var(--second);
+        font-size: 16px;
+      }
+      .files dd:last-child {
+        grid-area: 1 / 2 / span 2;
+      }
+      .files a {
+        display: inline-block;
+        min-width: 172px;
+        padding: 9px 18px;
+        border-radius: 999px;
+        font-weight: 650;
+        text-align: center;
+        text-decoration: none;
+        color: #fff;
+        background: #0b5cc0;
+      }
+      .files a:hover {
+        background: #0a4fa6;
+      }
+      .files + p {
+        margin-top: 16px;
+      }
+
+      .steps {
+        counter-reset: step;
+      }
+      .steps li {
+        counter-increment: step;
+        display: grid;
+        grid-template-columns: 2.2em minmax(0, 1fr) 320px;
+        gap: 0 18px;
+        align-items: center;
+        min-height: 72px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .steps li::before {
+        content: counter(step);
+        font-size: 29px;
+        font-weight: 720;
+        color: var(--link);
+      }
+      .steps p {
+        grid-column: 2;
+      }
+      /* Small drawings of what the computer shows, so that the right button is easy to find. */
+      .shown {
+        grid-column: 3;
+        padding: 14px;
+        border-radius: 12px;
+        font-size: 13px;
+        line-height: 1.4;
+        background: var(--raised);
+        box-shadow: 0 0 0 1px var(--line);
+      }
+      .shown span {
+        display: block;
+        color: var(--second);
+      }
+      .shown div {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .shown i {
+        flex: 1;
+        padding: 5px 8px;
+        border-radius: 7px;
+        font-style: normal;
+        text-align: center;
+        color: var(--second);
+        background: light-dark(#e9ecf0, #313843);
+      }
+      .shown i.this {
+        color: #fff;
+        background: #0a6fe8;
+        font-weight: 600;
+      }
+      .shown u {
+        color: var(--link);
+      }
+      .why {
+        margin-top: 14px;
+      }
+      #first > div + div {
+        margin-top: 52px;
+      }
+
+      .facts {
+        display: grid;
+        grid-template-columns: minmax(0, 15em) minmax(0, 1fr);
+        gap: 14px 28px;
+      }
+      .facts dt {
+        font-weight: 650;
+      }
+      .facts dd {
+        max-width: 36em;
+      }
+      .facts q {
+        display: block;
+        quotes: none;
+        font-size: 19px;
+      }
+
+      footer {
+        margin-top: 34px;
+        padding: 22px 0 40px;
+        border-top: 1px solid var(--line);
+        font-size: 15px;
+        color: var(--second);
+      }
+
+      .phone {
+        display: none;
+      }
+      :root[data-phone] .phone {
+        display: block;
+      }
+      :root[data-phone] .computer {
+        display: none;
+      }
+
+      @media (max-width: 820px) {
+        .wide {
+          display: none;
+        }
+        .narrow {
+          display: block;
+        }
+        .headline {
+          width: min(100%, 430px);
+        }
+        .hero {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 34px;
+        }
+        .lead {
+          font-size: 18px;
+        }
+        .sky {
+          padding-bottom: 104px;
+        }
+        .roofs {
+          height: 84px;
+        }
+        .steps li {
+          grid-template-columns: 1.6em minmax(0, 1fr);
+        }
+        .shown {
+          grid-column: 2;
+          margin-top: 12px;
+          max-width: 320px;
+        }
+        .facts {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 2px;
+        }
+        .facts dd {
+          margin-bottom: 14px;
+        }
+      }
+      @media (max-width: 560px) {
+        .files > div {
+          grid-template-columns: 1fr;
+        }
+        .files dd:last-child {
+          grid-area: auto;
+          margin-top: 8px;
+        }
+        .demo {
+          padding-bottom: 122px;
+        }
+        .demo .pill {
+          left: 50%;
+          bottom: 80px;
+        }
+        .demo .key {
+          right: 50%;
+          bottom: 0;
+          translate: 50%;
+        }
+        h2 {
+          font-size: 25px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sky">
+      <div class="wrap">
+        <div class="name"><img src="/bolkar/icon.svg" alt="" /> Bolkar</div>
+        <h1>
+          <span class="hidden" lang="hi">बोलो, type हो जाएगा</span>
+          <!-- The line that Hindi letters hang from goes on as the string of a kite. Letters: Anek Devanagari (Ek Type, SIL OFL 1.1). -->
+          <svg class="headline wide" viewBox="0 0 1200 330" aria-hidden="true">
+            <defs>
+              <path id="w0" d="M60.4 -56H43.2V0H60.4ZM40.8 -51.7H68.7L67.8 -64.4H39.9ZM-1.6 -51.7H64.1L63.2 -64.4H-2.5ZM18.6 -34.1 38.7 -12.6 44 -18.4 25 -39ZM3.5 -24.8Q3.5 -14.2 9.2 -9.1Q15.1 -4 25.6 -4Q30.8 -4 34.2 -5.2Q37.6 -6.5 39.7 -8.6Q41.7 -10.8 42.7 -13.5H44.3L43.5 -23.9Q42.5 -20.4 39.3 -18.5Q36.1 -16.6 30.4 -16.6Q25.2 -16.6 22.5 -18.6Q19.9 -20.7 19.9 -25.2V-25.9Q19.9 -30.2 22.4 -32.4Q25 -34.5 30.2 -34.5Q32.5 -34.5 34.6 -34.3Q36.6 -34.1 38.7 -33.7L37.5 -45.4Q34.8 -46.1 32.1 -46.4Q29.4 -46.7 26.2 -46.7Q15.1 -46.7 9.3 -41.4Q3.5 -36.1 3.5 -25.7ZM89.2 0V-56H72V0ZM97.4 -51.7 96.5 -64.4H63.7L64.6 -51.7ZM40 -89.1V-87.4L49.4 -78.6Q52.3 -75.8 54.8 -73.7Q57.3 -71.6 59.8 -70.1Q62.3 -68.5 65.2 -67.3Q68.1 -66 71.9 -65V-61.8H87.4V-63.7Q85.9 -65 83.3 -67.6Q80.7 -70.1 77.6 -73.2Q74.4 -76.2 71.2 -79.3Q68.1 -82.4 65.5 -84.9Q62.9 -87.5 61.3 -89.1ZM167.8 -56H150.6V0H167.8ZM148.2 -51.7H176L175.1 -64.4H147.2ZM93.3 -51.7H171L170.1 -64.4H92.4ZM118.8 -44.1Q109.1 -44.1 103.8 -38.9Q98.4 -33.8 98.4 -24.1Q98.4 -17.1 100.7 -11.5Q103 -5.9 106.9 0H125.9V-0.2Q121.6 -6.9 118.8 -12.2Q116.1 -17.6 116.1 -23Q116.1 -26.4 117.4 -28.2Q118.7 -30 121.2 -30Q123.8 -30 124.8 -28.5Q125.9 -26.9 126 -23.3L126.5 -12.8H141.8L142.2 -23.3Q142.4 -27.1 143.6 -28.5Q144.8 -30 146.9 -30Q148.6 -30 149.6 -29.1Q150.6 -28.3 151 -26.7L151.9 -41.9Q150.8 -43 149.1 -43.5Q147.4 -44 145.1 -44Q141 -44 137.9 -41.9Q134.9 -39.7 133.9 -35.7H133.5Q132.2 -39.8 128.7 -41.9Q125.2 -44.1 118.8 -44.1ZM196.5 0V-56H179.3V0ZM204.8 -51.7 203.8 -64.4H171.1L171.9 -51.7ZM147.3 -89.1V-87.4L156.7 -78.6Q159.7 -75.8 162.1 -73.7Q164.6 -71.6 167.1 -70.1Q169.6 -68.5 172.5 -67.3Q175.4 -66 179.2 -65V-61.8H194.7V-63.7Q193.2 -65 190.6 -67.6Q188.1 -70.1 184.9 -73.2Q181.8 -76.2 178.6 -79.3Q175.4 -82.4 172.8 -84.9Q170.2 -87.5 168.7 -89.1ZM206.4 -17.2H222.6Q222.8 -15.9 222.9 -14.4Q223.1 -12.9 223.1 -11.1Q223.1 -4.5 221 1.1Q218.9 6.7 214.3 11.8L202.3 9.1Q204.4 5 205.6 0.2Q206.7 -4.5 206.7 -10.5Q206.7 -12.2 206.6 -13.8Q206.6 -15.4 206.4 -17.2Z" />
+              <path id="w1" d="M24.9 1.2Q18.1 1.2 14 -0.9Q10 -3 8.3 -7.1Q6.6 -11.2 6.6 -17.2V-43.6H24.1V-20.2Q24.1 -17 25.6 -15.5Q27 -14.1 31.2 -14.1Q33.6 -14.1 35.8 -14.6Q38.1 -15.1 40 -15.8L38.5 -1.3Q35.9 -0.2 32.5 0.5Q29.1 1.2 24.9 1.2ZM38 -35.4H0.4V-49.2H39.5ZM23.6 -48.1H6.8L6.8 -60.4L24.2 -62ZM66.6 -13.8H75.7L66.2 -9.7L76.1 -49.2H94.2L75.1 17.2H57.4L65.1 -8.7L73.5 -2.1H54L41.5 -49.2H59.7ZM131.4 1.2Q127 1.2 124 -0.3Q121.1 -1.8 119.4 -4.5Q117.7 -7.2 117 -10.9H112.7L116.7 -21.7Q116.8 -19.1 117.6 -17.2Q118.5 -15.4 120.2 -14.4Q121.9 -13.4 124.2 -13.4Q127.8 -13.4 129.6 -15.5Q131.4 -17.7 131.4 -21.9V-27.9Q131.4 -32.2 129.7 -34.3Q127.9 -36.4 124.4 -36.4Q122.5 -36.4 120.8 -35.7Q119.2 -35 118.1 -33.8Q117 -32.6 116.4 -31.2L112.4 -38.4H117Q117.7 -41.8 119.4 -44.5Q121.1 -47.2 124.1 -48.9Q127.2 -50.5 131.9 -50.5Q140.4 -50.5 144.8 -44.8Q149.2 -39.1 149.2 -27.6V-22.3Q149.2 -10.7 144.8 -4.7Q140.4 1.2 131.4 1.2ZM116.9 17.2H99.3V-49.2H116.9L116.3 -35.2L116.7 -34V-15.8L116.4 -12.9L116.9 0ZM182.6 1.3Q168.5 1.3 161.8 -4.8Q155.2 -11 155.2 -22.9V-26.7Q155.2 -38.5 161.4 -44.6Q167.7 -50.8 179.6 -50.8Q187.6 -50.8 192.9 -48.1Q198.2 -45.5 200.8 -40.6Q203.5 -35.6 203.5 -28.7V-27.2Q203.5 -25.2 203.3 -23.1Q203.2 -21 202.8 -19.2H187Q187.2 -22.3 187.2 -25Q187.3 -27.7 187.3 -29.9Q187.3 -32.5 186.5 -34.2Q185.7 -36 184 -36.9Q182.3 -37.9 179.6 -37.9Q175.6 -37.9 173.7 -35.8Q171.9 -33.6 171.9 -29.8V-25.4L172 -23.5V-20.4Q172 -18.8 172.6 -17.4Q173.1 -15.9 174.6 -14.8Q176.1 -13.7 178.8 -13Q181.5 -12.4 185.9 -12.4Q190.3 -12.4 194.6 -13.1Q198.8 -13.8 202.8 -15.1L201.4 -2.2Q197.9 -0.6 193.1 0.4Q188.4 1.3 182.6 1.3ZM199.2 -19.2H164.6V-29.7H199.2Z" />
+              <path id="w2" d="M31.5 -51.7H59.8L58.9 -64.4H30.6ZM51.5 -56H34.9V-46.4H51.5ZM60.5 -51.7 59.6 -64.4H-2.2L-1.4 -51.7ZM34.9 -55.1V-37.6L51.5 -33.9V-55.1ZM11.6 -21.7 22.2 -27.4Q21.5 -27.9 21.1 -28.5Q20.8 -29.2 20.8 -30V-30.2Q20.8 -32.3 23.4 -33.5Q26 -34.7 33.2 -34.7Q37.9 -34.7 42.4 -34.4Q47 -34.1 51.5 -33.6V-45.2Q45.5 -46.1 39.5 -46.6Q33.5 -47.1 27.5 -47.1Q15.1 -47.1 9.5 -43.3Q3.9 -39.6 3.9 -33.1V-32.6Q3.9 -28.9 6 -26.1Q8.2 -23.3 11.6 -21.7ZM46.8 10.8 48.2 -2.8Q45.3 -2.4 42.2 -2.2Q39.2 -2 36.1 -2Q28.8 -2 25.2 -3.6Q21.6 -5.2 21.6 -9.1V-9.4Q21.6 -12.4 23.7 -13.9Q25.9 -15.5 30.2 -15.5Q35.1 -15.5 36.7 -14Q38.4 -12.5 38.4 -9V-7H54Q54.5 -8.3 54.7 -10.1Q55 -11.8 55 -13.3Q55 -17.9 52.6 -21.5Q50.2 -25 45.2 -26.9Q40.1 -28.9 32.1 -28.9Q27.1 -28.9 23.2 -28Q19.4 -27.2 16.8 -25.9L14.6 -24.8Q9.3 -22.5 6.9 -18.5Q4.5 -14.6 4.5 -9.2V-8.5Q4.5 -1.7 8.1 2.9Q11.8 7.5 18.3 9.7Q24.9 12 33.5 12Q37.5 12 40.8 11.7Q44.2 11.4 46.8 10.8ZM81 0V-56H63.8V0ZM89.2 -51.7 88.3 -64.4H55.5L56.4 -51.7ZM31.8 -89.1V-87.4L41.2 -78.6Q44.1 -75.8 46.6 -73.7Q49.1 -71.6 51.6 -70.1Q54.1 -68.5 57 -67.3Q60 -66 63.7 -65V-61.8H79.2V-63.7Q77.7 -65 75.1 -67.6Q72.5 -70.1 69.4 -73.2Q66.2 -76.2 63.1 -79.3Q60 -82.4 57.3 -84.9Q54.7 -87.5 53.1 -89.1ZM174.6 -56H157.4V0H174.6ZM155 -51.7H182.8L182 -64.4H154.1ZM177.8 -51.7 177 -64.4H104.9L105.8 -51.7ZM162.9 -43.5H116.3V-30.5L135 -30.5L149.9 -30H162.9ZM140.7 -34H116.3V-30.5L123.7 -30.1Q126.7 -30 128.4 -29.2Q130.1 -28.4 130.7 -26.9Q131.4 -25.5 131.4 -23.2V-22.7Q131.4 -19.2 129.6 -17.6Q127.9 -15.9 124.1 -15.9Q120.5 -15.9 117 -17Q113.6 -18.2 110.3 -20.2L111 -6Q114.3 -4 118.6 -2.9Q123 -1.9 128.4 -1.9Q138.9 -1.9 144 -5.9Q149.1 -9.9 149.1 -17.5V-18.2Q149.1 -22.7 147.1 -25.6Q145.1 -28.5 140.7 -29.8ZM203.3 0V-56H186.1V0ZM211.6 -51.7 210.7 -64.4H177.9L178.7 -51.7ZM207.5 -51.7H271.1L270.2 -64.4H206.6ZM231.4 -30.6V-55.8H214.2V-30.4Q214.2 -19.5 217.9 -12.5Q221.7 -5.6 229 -2.2Q236.4 1.2 247.2 1.2Q251.1 1.2 254.3 0.8Q257.5 0.4 260.1 -0.5L261.7 -14.3Q259 -13.7 255.9 -13.3Q252.8 -13 249.8 -13Q243.5 -13 239.4 -14.6Q235.4 -16.2 233.4 -20.1Q231.4 -24 231.4 -30.6ZM264 -40.6V-55.2H246.9V-40.8Q246.9 -37.1 245.4 -35.7Q244 -34.2 240.8 -34.2Q240.6 -34.2 240.4 -34.2Q240.2 -34.2 240 -34.2V-20.9Q241.1 -20.7 242.6 -20.5Q244 -20.4 245.2 -20.4Q254.7 -20.4 259.3 -25.2Q264 -29.9 264 -40.6ZM326.7 -56H309.5V0H326.7ZM307.1 -51.7H334.9L334 -64.4H306.2ZM266.6 -51.7H329.9L329 -64.4H265.7ZM295.2 -53.2H277Q279.6 -50.9 280.7 -47.7Q281.8 -44.5 281.8 -39.2V-37.6Q281.8 -33.8 280.9 -31.6Q280.1 -29.4 278.2 -28.5Q276.5 -27.6 273.7 -27.6Q272.8 -27.6 271.9 -27.6Q271.1 -27.7 270.3 -27.9L271.3 -13.2Q273 -12.7 274.9 -12.5Q276.8 -12.2 278.9 -12.2Q285.7 -12.2 290.3 -14.7Q294.9 -17.1 297.2 -22.1Q299.5 -27.1 299.5 -34.8V-36.8Q299.5 -42.5 298.5 -46.4Q297.6 -50.4 295.2 -53.2ZM355.4 0V-56H338.2V0ZM363.7 -51.7 362.8 -64.4H330L330.8 -51.7Z" />
+              <g id="kite">
+                <path d="M0 -56L54 0L0 64L-54 0Z" fill="var(--top)" />
+                <path d="M-54 0H54L0 64Z" fill="var(--low)" />
+                <path d="M0 -56L54 0L0 64Z" fill="#000" opacity="0.07" />
+                <path d="M0 60L-15 84H15Z" fill="var(--top)" />
+                <path d="M-54 0Q0 -72 54 0M0 -56V64" fill="none" stroke="#5b3a1a" stroke-opacity="0.55" stroke-width="2" />
+              </g>
+            </defs>
+            <path class="string" d="M-1400 560C-900 520 -360 219.2 -31.1 219.2M999.9 219.2C1040 219.2 1092 190 1128 92" />
+            <g transform="translate(4 286) scale(1.15)"><path class="string" stroke-width="2.3" d="M-2.5 -58H838" /><path d="M-1.5 -64.4L-32.5 -59.2V-56.9L-1.5 -51.7ZM202.8 -64.4L233.8 -59.2V-56.9L202.8 -51.7ZM474 -64.4L443 -59.2V-56.9L474 -51.7ZM837 -64.4L868 -59.2V-56.9L837 -51.7Z" /><use href="#w0" x="0" /><use href="#w1" x="247.8" /><use href="#w2" x="475.2" /></g>
+            <g transform="translate(1136 72) rotate(16)"><use class="kite" href="#kite" style="--top: #e8352b; --low: #ffc62b" /></g>
+            <g transform="translate(690 62) rotate(-12) scale(0.5)"><use class="kite" href="#kite" style="--top: #16a05a; --low: #fff" /></g>
+            <g transform="translate(-130 74) rotate(10) scale(0.36)"><use class="kite" href="#kite" style="--top: #ff7ab2; --low: #7a2fb0" /></g>
+          </svg>
+          <svg class="headline narrow" viewBox="0 0 390 300" aria-hidden="true">
+            <path class="string" d="M-300 330C-200 250 -90 67.6 -39.3 67.6M333.2 67.6C338 67.6 346 92 352 64" />
+            <g transform="translate(4 150) scale(1.42)"><path class="string" stroke-width="2.3" d="M-2.5 -58H203.8" /><path d="M-1.5 -64.4L-32.5 -59.2V-56.9L-1.5 -51.7ZM202.8 -64.4L233.8 -59.2V-56.9L202.8 -51.7Z" /><use href="#w0" x="0" /></g><path class="string" d="M-300 420C-200 360 -90 228.8 127.2 228.8M396.6 228.8C470 228.8 560 200 640 90" />
+            <g transform="translate(1 266) scale(0.64)"><path class="string" stroke-width="2.3" d="M225.2 -58H590.2" /><path d="M226.2 -64.4L195.2 -59.2V-56.9L226.2 -51.7ZM589.2 -64.4L620.2 -59.2V-56.9L589.2 -51.7Z" /><use href="#w1" x="0" /><use href="#w2" x="227.4" /></g>
+            <g transform="translate(352 46) rotate(12) scale(0.58)"><use class="kite" href="#kite" style="--top: #e8352b; --low: #ffc62b" /></g>
+          </svg>
+        </h1>
+
+        <div class="hero">
+          <div>
+            <p class="lead">
+              Hold a key and talk in Hindi, English or both. Let go, and your words are typed where the cursor is, in any app.
+            </p>
+            <div class="computer">
+              <p class="buttons">
+                <a class="button" id="main" href="https://github.com/Uday-6145/Personal_portfolio/releases/download/bolkar-v0.2.0/Bolkar-0.2.0-apple-chip.dmg">Download for Mac</a>
+                <a class="button quiet" id="other" href="#files">Other computers</a>
+              </p>
+              <p class="small" id="fits">For a Mac with an Apple chip (M1 or newer). <a href="#files">Older Mac?</a></p>
+            </div>
+            <div class="phone">
+              <p class="buttons"><button class="button" id="share">Send this page to your computer</button></p>
+              <p class="small" id="shared">It's an app for Mac and Windows, so open this page there.</p>
+            </div>
+          </div>
+
+          <div class="demo" id="demo" aria-hidden="true">
+            <div class="field"><span id="typed">Kal 11 baje meeting hai, deck ready rakhna.</span><i class="caret"></i></div>
+            <div class="pill">
+              <span class="bars"><i></i><i></i><i></i><i></i><i></i></span><span class="heard"><span id="heard">Listening</span></span>
+            </div>
+            <div class="key"><b id="sign">⌥</b><span id="label">option</span></div>
+          </div>
+        </div>
+      </div>
+      <svg class="roofs" viewBox="0 0 1440 112" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <path
+          d="M0 112V70H64V58H70V70H150V44H156V22H152V8H196V22H192V44H198V70H262V84H330V50H336V40H430V50H436V84H470V74H476V84H560V62H600V34H606V30H660V34H666V62H742V92H800V66H808V56H900V66H908V92H934V88H940V92H1004V54H1010V46H1046V28H1042V14H1086V28H1082V46H1120V54H1126V78H1196V60H1202V50H1300V60H1306V78H1340V66H1440V112Z"
+        />
+        <path
+          d="M110 70V24M98 30H122M101 38H119M104 46H116M700 62V14M686 20H714M689 29H711M692 38H708M1236 50V12M1224 18H1248M1227 26H1245"
+          fill="none"
+          stroke="var(--page)"
+          stroke-width="2.5"
+        />
+      </svg>
+    </div>
+
+    <main class="wrap">
+      <section id="files">
+        <h2>Which file do I need?</h2>
+        <dl class="files">
+          <div>
+            <dt>Mac with an Apple chip</dt>
+            <dd>M1 or newer, with macOS 13 or later. 129 MB</dd>
+            <dd><a href="https://github.com/Uday-6145/Personal_portfolio/releases/download/bolkar-v0.2.0/Bolkar-0.2.0-apple-chip.dmg">Apple chip</a></dd>
+          </div>
+          <div>
+            <dt>Mac with an Intel processor</dt>
+            <dd>With macOS 13 or later. 139 MB</dd>
+            <dd><a href="https://github.com/Uday-6145/Personal_portfolio/releases/download/bolkar-v0.2.0/Bolkar-0.2.0-intel.dmg">Intel</a></dd>
+          </div>
+          <div id="windows">
+            <dt>Windows PC</dt>
+            <dd>With 64-bit Windows 10 or 11. A test version that hasn't been tried on a real PC yet. 145 MB</dd>
+            <dd><a href="https://github.com/Uday-6145/Personal_portfolio/releases/download/bolkar-v0.2.0/Bolkar-0.2.0-windows.exe">Windows</a></dd>
+          </div>
+        </dl>
+        <p class="text">
+          Not sure which Mac you have? Open the Apple menu and choose About This Mac. If it says Chip, take the Apple chip file. If it says
+          Processor, take the Intel one.
+        </p>
+      </section>
+
+      <section id="first">
+        <h2>The first time you open it</h2>
+        <p class="text">Your computer will warn you about this app. Here's how to get past that.</p>
+
+        <div id="on-mac">
+          <h3>On a Mac</h3>
+          <ol class="steps">
+            <li><p>Open the file you downloaded and drag Bolkar into Applications.</p></li>
+            <li>
+              <p>Open it from Applications. Your Mac says it couldn't check the app. Click Done.</p>
+              <figure class="shown" aria-hidden="true">
+                <strong>"Bolkar" Not Opened</strong>
+                <span>Apple could not verify "Bolkar" is free of malware…</span>
+                <div><i>Move to Trash</i><i class="this">Done</i></div>
+              </figure>
+            </li>
+            <li>
+              <p>Open System Settings and go to Privacy &amp; Security. Scroll down, click Open Anyway and confirm with your password.</p>
+              <figure class="shown" aria-hidden="true">
+                <span>"Bolkar" was blocked to protect your Mac.</span>
+                <div><i class="this">Open Anyway</i></div>
+              </figure>
+            </li>
+            <li>
+              <p>Allow the two things it asks for: the microphone, to hear you, and Accessibility, to notice the key and type for you.</p>
+            </li>
+          </ol>
+          <p class="text second why">
+            Apple only checks apps whose makers pay it $99 a year. This one is free and hasn't been checked, so your Mac is careful with it. It
+            may warn you again when you install a new version.
+          </p>
+        </div>
+
+        <div id="on-windows">
+          <h3>On Windows</h3>
+          <ol class="steps">
+            <li><p>Open the file you downloaded. If your browser holds it back, choose Keep first.</p></li>
+            <li>
+              <p>Windows says it protected your PC. Click More info, then Run anyway.</p>
+              <figure class="shown" aria-hidden="true">
+                <strong>Windows protected your PC</strong>
+                <span>Microsoft Defender SmartScreen prevented an unrecognized app from starting… <u>More info</u></span>
+                <div><i class="this">Run anyway</i><i>Don't run</i></div>
+              </figure>
+            </li>
+            <li>
+              <p>It installs itself and opens. From then on it lives beside the clock. If you don't see it there, click the small arrow.</p>
+            </li>
+          </ol>
+          <p class="text second why">
+            Windows warns about apps it has rarely seen and whose makers haven't paid for a certificate. This is one of them. A PC with Smart
+            App Control switched on won't open it at all.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2>How to use it</h2>
+        <dl class="facts">
+          <dt>Hold the key and talk</dt>
+          <dd>Right Option ⌥ on a Mac, right Ctrl on Windows. You can pick another key.</dd>
+          <dt>Tap it twice for hands-free</dt>
+          <dd>It keeps listening until you press the key again.</dd>
+          <dt>Press Esc to throw it away</dt>
+          <dd>Nothing is typed.</dd>
+          <dt>Pick how Hindi is written</dt>
+          <dd>
+            <q>Kal meeting hai, kya tum aaoge?</q>
+            <q lang="hi">कल meeting है, क्या तुम आओगे?</q>
+          </dd>
+          <dt>Teach it names</dt>
+          <dd>Add the names and words you use a lot, and it will spell them your way.</dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2>Your voice stays on your computer</h2>
+        <p class="text">
+          The speech engine is inside the app, so it works without internet and nothing you say is sent anywhere. There's no account. Once a
+          day the app asks this website whether there's a newer version, and you can switch that off.
+        </p>
+      </section>
+
+      <section id="update">
+        <h2>Getting a new version</h2>
+        <p class="text">
+          On a Mac, quit Bolkar from its menu, download the new version here, and drag it into Applications over the old one. On
+          Windows, download the new version and open it. Your settings stay.
+        </p>
+      </section>
+
+      <footer>
+        Bolkar 0.2.0. Speech by <a href="https://github.com/dkaraush/tinyasr">TinyASR</a> and
+        <a href="https://github.com/snakers4/silero-vad">Silero VAD</a>. <a href="/bolkar/licences/index.html">Licences</a>
+      </footer>
+    </main>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const agent = navigator.userAgent;
+      const windows = agent.includes('Windows');
+      // An iPad says it is a Mac, but no Mac has a touch screen.
+      const phone = /Android|iPhone|Mobile/.test(agent) || (agent.includes('Macintosh') && navigator.maxTouchPoints > 1);
+
+      // ---- the right file first
+      const intel = () => {
+        $('main').href = 'https://github.com/Uday-6145/Personal_portfolio/releases/download/bolkar-v0.2.0/Bolkar-0.2.0-intel.dmg';
+        $('fits').firstChild.data = 'For a Mac with an Intel processor. ';
+        $('fits').lastElementChild.textContent = 'Newer Mac?';
+      };
+      if (windows) {
+        $('main').href = 'https://github.com/Uday-6145/Personal_portfolio/releases/download/bolkar-v0.2.0/Bolkar-0.2.0-windows.exe';
+        $('main').textContent = 'Download for Windows';
+        $('fits').textContent = "For Windows 10 or 11. A test version: it hasn't been tried on a real PC yet.";
+        $('windows').parentElement.prepend($('windows'));
+        $('on-mac').before($('on-windows'));
+      }
+      if (phone) {
+        document.documentElement.dataset.phone = '';
+        $('share').onclick = async () => {
+          const page = { title: 'Bolkar', url: location.href.split('#')[0] };
+          if (navigator.share) return navigator.share(page).catch(() => {});
+          await navigator.clipboard.writeText(page.url);
+          $('shared').textContent = 'The link is copied. Send it to yourself and open it on your computer.';
+        };
+      } else if (!windows) {
+        // Only some browsers tell which processor a Mac has.
+        navigator.userAgentData?.getHighEntropyValues(['architecture']).then(({ architecture }) => architecture === 'x86' && intel());
+      }
+
+      // ---- the demonstration
+      const SAID = [
+        'Kal 11 baje|meeting hai,|deck ready|rakhna.',
+        'Main nikal|gaya hoon,|ten minutes|mein aata hoon.',
+        'कल की|meeting|शाम पाँच बजे|कर देते हैं.',
+      ];
+      const demo = $('demo');
+      const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+      const set = (name, on) => demo.toggleAttribute('data-' + name, on);
+      if (windows) {
+        $('sign').textContent = '';
+        $('label').textContent = 'Ctrl';
+      }
+      let inView = true;
+      new IntersectionObserver(([entry]) => (inView = entry.isIntersecting)).observe(demo);
+
+      async function play() {
+        await wait(1600); // the first sentence is there from the start
+        for (let turn = 1; ; turn++) {
+          const parts = SAID[turn % SAID.length].split('|');
+          $('typed').textContent = '';
+          $('heard').textContent = 'Listening';
+          set('words', false);
+          await wait(1100);
+          while (!inView || document.hidden) await wait(500);
+          set('down', true);
+          await wait(150);
+          set('on', true);
+          await wait(1000);
+          set('words', true);
+          for (let n = 1; n <= parts.length; n++) {
+            $('heard').textContent = parts.slice(0, n).join(' ');
+            await wait(620);
+          }
+          set('down', false);
+          await wait(420);
+          $('typed').textContent = parts.join(' ');
+          set('on', false);
+          await wait(3400);
+        }
+      }
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        $('heard').textContent = 'Kal 11 baje meeting hai, deck ready';
+        set('on', true);
+        set('words', true);
+      } else void play();
+    </script>
+  </body>
+</html>
