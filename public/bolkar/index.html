@@ -8,6 +8,7 @@
     <meta name="theme-color" content="#081730" media="(prefers-color-scheme: dark)" />
     <title>Bolkar: बोलो, type हो जाएगा</title>
     <meta name="description" content="Hold a key and talk in Hindi, English or both. Your words are typed where the cursor is. Free, for Mac and Windows." />
+    <meta name="author" content="Uday Pratap Singh" />
     <meta property="og:title" content="Bolkar: बोलो, type हो जाएगा" />
     <meta property="og:description" content="Hold a key and talk in Hindi, English or both. Your words are typed where the cursor is. Free, for Mac and Windows." />
     <meta property="og:image" content="https://udaypratapsingh.vercel.app/bolkar/share.png" />
@@ -91,6 +92,13 @@
         width: 44px;
         height: 44px;
         margin: -6px 0 -6px -5px;
+      }
+      .name a {
+        margin-left: auto;
+        font-size: 15px;
+        font-weight: 500;
+        color: inherit;
+        text-underline-offset: 3px;
       }
       .headline {
         display: block;
@@ -562,7 +570,10 @@
   <body>
     <div class="sky">
       <div class="wrap">
-        <div class="name"><img src="/bolkar/icon.svg" alt="" /> Bolkar</div>
+        <div class="name">
+          <img src="/bolkar/icon.svg" alt="" /> Bolkar
+          <a href="https://udaypratapsingh.vercel.app">by Uday Pratap Singh</a>
+        </div>
         <h1>
           <span class="hidden" lang="hi">बोलो, type हो जाएगा</span>
           <!-- The line that Hindi letters hang from goes on as the string of a kite. Letters: Anek Devanagari (Ek Type, SIL OFL 1.1). -->
@@ -600,7 +611,7 @@
             </p>
             <div class="computer">
               <p class="buttons">
-                <a class="button" id="main" href="https://github.com/Uday-6145/Personal_portfolio/releases/download/bolkar-v0.2.0/Bolkar-0.2.0-apple-chip.dmg">Download for Mac</a>
+                <a class="button" id="main" href="https://github.com/Uday-6145/Personal_portfolio/releases/download/bolkar-v0.2.1/Bolkar-0.2.1-apple-chip.dmg">Download for Mac</a>
                 <a class="button quiet" id="other" href="#files">Other computers</a>
               </p>
               <p class="small" id="fits">For a Mac with an Apple chip (M1 or newer). <a href="#files">Older Mac?</a></p>
@@ -640,17 +651,17 @@
           <div>
             <dt>Mac with an Apple chip</dt>
             <dd>M1 or newer, with macOS 13 or later. 129 MB</dd>
-            <dd><a href="https://github.com/Uday-6145/Personal_portfolio/releases/download/bolkar-v0.2.0/Bolkar-0.2.0-apple-chip.dmg">Apple chip</a></dd>
+            <dd><a href="https://github.com/Uday-6145/Personal_portfolio/releases/download/bolkar-v0.2.1/Bolkar-0.2.1-apple-chip.dmg">Apple chip</a></dd>
           </div>
           <div>
             <dt>Mac with an Intel processor</dt>
             <dd>With macOS 13 or later. 139 MB</dd>
-            <dd><a href="https://github.com/Uday-6145/Personal_portfolio/releases/download/bolkar-v0.2.0/Bolkar-0.2.0-intel.dmg">Intel</a></dd>
+            <dd><a href="https://github.com/Uday-6145/Personal_portfolio/releases/download/bolkar-v0.2.1/Bolkar-0.2.1-intel.dmg">Intel</a></dd>
           </div>
           <div id="windows">
             <dt>Windows PC</dt>
             <dd>With 64-bit Windows 10 or 11. A test version that hasn't been tried on a real PC yet. 145 MB</dd>
-            <dd><a href="https://github.com/Uday-6145/Personal_portfolio/releases/download/bolkar-v0.2.0/Bolkar-0.2.0-windows.exe">Windows</a></dd>
+            <dd><a href="https://github.com/Uday-6145/Personal_portfolio/releases/download/bolkar-v0.2.1/Bolkar-0.2.1-windows.exe">Windows</a></dd>
           </div>
         </dl>
         <p class="text">
@@ -750,8 +761,16 @@
         </p>
       </section>
 
+      <section id="maker">
+        <h2>Who made it</h2>
+        <p class="text">
+          Uday Pratap Singh, a second-year B.Tech student. You'll find Uday's other projects, and a way to get in touch, at
+          <a href="https://udaypratapsingh.vercel.app">udaypratapsingh.vercel.app</a>.
+        </p>
+      </section>
+
       <footer>
-        Bolkar 0.2.0. Speech by <a href="https://github.com/dkaraush/tinyasr">TinyASR</a> and
+        Bolkar 0.2.1. Speech by <a href="https://github.com/dkaraush/tinyasr">TinyASR</a> and
         <a href="https://github.com/snakers4/silero-vad">Silero VAD</a>. <a href="/bolkar/licences/index.html">Licences</a>
       </footer>
     </main>
@@ -765,12 +784,12 @@
 
       // ---- the right file first
       const intel = () => {
-        $('main').href = 'https://github.com/Uday-6145/Personal_portfolio/releases/download/bolkar-v0.2.0/Bolkar-0.2.0-intel.dmg';
+        $('main').href = 'https://github.com/Uday-6145/Personal_portfolio/releases/download/bolkar-v0.2.1/Bolkar-0.2.1-intel.dmg';
         $('fits').firstChild.data = 'For a Mac with an Intel processor. ';
         $('fits').lastElementChild.textContent = 'Newer Mac?';
       };
       if (windows) {
-        $('main').href = 'https://github.com/Uday-6145/Personal_portfolio/releases/download/bolkar-v0.2.0/Bolkar-0.2.0-windows.exe';
+        $('main').href = 'https://github.com/Uday-6145/Personal_portfolio/releases/download/bolkar-v0.2.1/Bolkar-0.2.1-windows.exe';
         $('main').textContent = 'Download for Windows';
         $('fits').textContent = "For Windows 10 or 11. A test version: it hasn't been tried on a real PC yet.";
         $('windows').parentElement.prepend($('windows'));
