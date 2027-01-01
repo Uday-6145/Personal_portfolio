@@ -2,7 +2,7 @@
 
 A production-ready, accessible, high-performance personal portfolio website built with **React**, **Vite**, **Tailwind CSS**, and **Framer Motion**. Designed with a minimalist, restrained, editorial dark aesthetic without gradients, animations tuned for clarity, and a single centralized source of truth for all content.
 
-**Live URL:** *(Deploy on Vercel and paste your URL here: e.g. `https://uday-pratap-singh-portfolio.vercel.app`)*
+**Live URL:** https://udaypratapsingh.vercel.app
 
 ---
 
