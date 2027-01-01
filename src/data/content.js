@@ -133,11 +133,6 @@ export const achievements = [
     description: "Selected as a finalist in the OpenAI Buildathon challenge.",
     badge: "trophy",
   },
-  {
-    title: "Finalist, Smart India Hackathon (SIH)",
-    description: "Finalist in the Smart India Hackathon internal round.",
-    badge: "flag",
-  },
 ];
 
 export const contactDetails = {
